@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797562193528,
+      "tag": "0000_restrict_contact_and_unpublished_media_reads",
+      "breakpoints": true
+    }
+  ]
+}
