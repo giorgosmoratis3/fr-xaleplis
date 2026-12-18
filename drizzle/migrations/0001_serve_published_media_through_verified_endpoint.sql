@@ -1,0 +1,2 @@
+ALTER POLICY "public reads site media" ON storage.objects TO authenticated USING (bucket_id = 'site-media' AND (select public.has_role((select auth.uid()), 'admin'::public.app_role)));
+DROP POLICY "visitors read published site media" ON storage.objects;

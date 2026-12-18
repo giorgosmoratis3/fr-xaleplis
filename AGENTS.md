@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep site-media private and admin-readable; public image access goes through an exact published-content lookup before signing, so unpublished uploads stay private.

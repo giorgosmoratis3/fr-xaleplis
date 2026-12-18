@@ -8,6 +8,13 @@
       "when": 1797562193528,
       "tag": "0000_restrict_contact_and_unpublished_media_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797562389178,
+      "tag": "0001_serve_published_media_through_verified_endpoint",
+      "breakpoints": true
     }
   ]
 }

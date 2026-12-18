@@ -8,14 +8,21 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, storageKey: 'chalepelis-admin-auth' },
 });
 
-const YEAR_SEC = 60 * 60 * 24 * 365;
+const MEDIA_SEC = 300;
 
 export async function resolveMedia(value) {
   if (!value) return '';
   if (/^https?:\/\//i.test(value)) return value;
   if (value.startsWith('/')) return value;
-  const { data } = await supabase.storage.from('site-media').createSignedUrl(value, YEAR_SEC);
-  return data?.signedUrl || '';
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session) {
+    const { data } = await supabase.storage.from('site-media').createSignedUrl(value, MEDIA_SEC);
+    if (data?.signedUrl) return data.signedUrl;
+  }
+  const response = await fetch(`/api/public/media?path=${encodeURIComponent(value)}`);
+  if (!response.ok) return '';
+  const data = await response.json();
+  return data.url || '';
 }
 
 
