@@ -25,6 +25,24 @@ export async function resolveMedia(value) {
   return data.url || '';
 }
 
+function mediaPathAttribute(value) {
+  if (!value || /^(https?:\/\/|\/)/i.test(value)) return '';
+  return ` data-media-path="${value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"`;
+}
+
+// Lazy images may make their first request after the original signed link expires.
+// Capture errors even on carousel clones, renewing each image at most once.
+const retriedMedia = new WeakSet();
+document.addEventListener('error', async (event) => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.dataset.mediaPath || retriedMedia.has(image)) return;
+  retriedMedia.add(image);
+  try {
+    const src = await resolveMedia(image.dataset.mediaPath);
+    if (src && image.isConnected) image.src = src;
+  } catch { /* Keep failures bounded; never bypass publication checks. */ }
+}, true);
+
 
 const fmtDate = (iso) => {
   try {
@@ -121,7 +139,7 @@ async function hydrateArticles() {
     const items = await Promise.all(data.map(async (a) => {
       const img = await resolveMedia(a.image_url);
       return `<article class="cms-card ${isPressCarousel ? 'cms-card-press' : ''}">
-        ${img ? `<div class="cms-card-media"><img src="${img}" alt="${(a.title || '').replace(/"/g, '&quot;')}" loading="lazy"/></div>` : ''}
+        ${img ? `<div class="cms-card-media"><img src="${img}"${mediaPathAttribute(a.image_url)} alt="${(a.title || '').replace(/"/g, '&quot;')}" loading="lazy"/></div>` : ''}
         <div class="cms-card-body">
           <span class="cms-card-date">${fmtDate(a.published_at)}</span>
           <h3>${a.title || ''}</h3>
@@ -161,7 +179,7 @@ async function hydrateSuccesses() {
       if (!src) continue;
       const fig = document.createElement('figure');
       fig.className = 'results-card far';
-      fig.innerHTML = `<img alt="${(row.caption || 'Επιτυχίες ' + year).replace(/"/g, '&quot;')}" loading="lazy" src="${src}"/>`;
+      fig.innerHTML = `<img alt="${(row.caption || 'Επιτυχίες ' + year).replace(/"/g, '&quot;')}" loading="lazy" src="${src}"${mediaPathAttribute(row.image_url)}/>`;
       stage.appendChild(fig);
     }
     if (typeof window.initResultsCarousel === 'function') {
@@ -215,7 +233,7 @@ async function hydrateNewsGrid() {
     if (!img) return '';
     const esc = (v) => (v || '').replace(/"/g, '&quot;');
     return `<a class="news-hl-card" href="nea.html">
-      <img alt="${esc(a.title)}" loading="lazy" src="${img}"/>
+      <img alt="${esc(a.title)}" loading="lazy" src="${img}"${mediaPathAttribute(a.image_url)}/>
       <span class="news-hl-overlay"></span>
       <span class="news-hl-text"><span class="news-hl-label">${fmtDate(a.published_at)}</span><span class="news-hl-name">${a.title || ''}</span></span>
     </a>`;
@@ -246,7 +264,7 @@ async function hydratePageSections() {
         ? `<a class="psec-more" href="${esc(s.link_url)}"${/^https?:/i.test(s.link_url) ? ' target="_blank" rel="noopener"' : ''}>${label} →</a>`
         : (paras ? `<button class="psec-more" type="button" data-psec-toggle data-label="${esc(label)}">${label} →</button>` : '');
       return `<article class="psec-card ${img ? 'has-media' : ''}">
-        ${img ? `<figure class="psec-media"><img src="${img}" alt="${esc(s.title)}" loading="lazy"/></figure>` : ''}
+        ${img ? `<figure class="psec-media"><img src="${img}"${mediaPathAttribute(s.image_url)} alt="${esc(s.title)}" loading="lazy"/></figure>` : ''}
         <div class="psec-body">
           <h3>${s.title || ''}</h3>
           ${s.description ? `<p class="psec-desc">${s.description}</p>` : ''}
