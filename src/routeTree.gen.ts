@@ -49,9 +49,7 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/api/public/contact'
-    | '/lovable/email/transactional/preview'
+    '/' | '/api/public/contact' | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
   to: '/' | '/api/public/contact' | '/lovable/email/transactional/preview'
   id:
